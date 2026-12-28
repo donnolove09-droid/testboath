@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LQ World Chat</title>
+<style>
+:root{
+  --bg:#0a0708; --panel:rgba(24,10,12,.72); --line:rgba(255,70,80,.22);
+  --red:#ff3b4e; --red2:#ff6b5a; --txt:#f3e9ea; --dim:#a98f92; --ok:#3ddc84; --warn:#ffb020;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(255,40,60,.18), transparent 60%),
+    radial-gradient(700px 400px at 110% 10%, rgba(255,90,40,.12), transparent 60%),
+    var(--bg);
+  color:var(--txt); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:14px 14px 90px; max-width:980px; margin:0 auto;
+}
+h1{font-size:19px;margin:4px 0 2px;letter-spacing:.4px}
+h1 b{color:var(--red)}
+.sub{color:var(--dim);font-size:12px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;position:sticky;top:0;z-index:9;padding:8px 0;backdrop-filter:blur(10px)}
+.tab{flex:1;text-align:center;padding:10px 6px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--dim);font-size:13px;cursor:pointer;transition:.15s}
+.tab.on{background:linear-gradient(180deg,rgba(255,59,78,.22),rgba(255,59,78,.08));color:#fff;
+  border-color:rgba(255,59,78,.55);box-shadow:0 0 22px rgba(255,59,78,.18)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;
+  margin-bottom:12px;backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{font-size:14px;margin:0 0 10px;color:#ffd9dc;font-weight:600;letter-spacing:.3px}
+textarea,input[type=text],input[type=number]{
+  width:100%;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:11px;
+  color:var(--txt);padding:10px 12px;font-size:13px;outline:none;font-family:inherit}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus{border-color:rgba(255,59,78,.6);box-shadow:0 0 0 3px rgba(255,59,78,.12)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1;min-width:120px}
+button{border:0;border-radius:11px;padding:11px 14px;font-size:13px;font-weight:600;cursor:pointer;
+  color:#fff;background:linear-gradient(180deg,#ff4757,#d81f36);box-shadow:0 6px 20px rgba(255,59,78,.25)}
+button.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;color:#ffd9dc}
+button:disabled{opacity:.45;cursor:default}
+label.small{font-size:11px;color:var(--dim);display:block;margin:8px 0 4px}
+.list{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto}
+.item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);font-size:12.5px}
+.item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:10.5px;padding:3px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.pill.ok{color:#0b1d12;background:#3ddc84}
+.pill.err{color:#2a0608;background:#ff6b5a}
+.pill.wait{color:#2a1e00;background:#ffb020}
+.pill.work{color:#0a1a2a;background:#6cc6ff}
+.stat{display:flex;gap:10px;margin-top:10px}
+.stat div{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;
+  padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:#fff}
+.stat span{font-size:11px;color:var(--dim)}
+.log{margin-top:10px;background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:12px;
+  padding:10px;height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.log p{margin:0 0 2px;word-break:break-word}
+.log .ok{color:#7ef2a8}.log .err{color:#ff7b7b}.log .info{color:#c9b6b8}
+.muted{color:var(--dim);font-size:11.5px;line-height:1.5}
+.hide{display:none}
+.chip{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 11px;
+  border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);
+  font-size:12px;cursor:pointer}
+.chip:hover{border-color:rgba(255,59,78,.5)}
+.bar{height:3px;background:rgba(255,59,78,.15);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3b4e,#ff9a5a);transition:.4s}
+</style>
+</head>
+<body>
+<h1>LQ <b>WORLD CHAT</b></h1>
+<div class="sub">Garena Liên Quân Mobile VN · acc.txt → token → gửi tin kênh chat</div>
+
+<div class="tabs">
+  <div class="tab on" data-t="acc">Tài khoản</div>
+  <div class="tab" data-t="chan">Kênh chat</div>
+  <div class="tab" data-t="spam">Gửi tin</div>
+</div>
+
+<!-- TAB ACC -->
+<section id="t-acc">
+  <div class="card">
+    <h2>1 · Dán acc (mỗi dòng: user|pass)</h2>
+    <textarea id="accText" placeholder="user1|pass1&#10;user2|pass2&#10;..."></textarea>
+    <div class="row">
+      <button class="ghost" id="btnFile">Chọn file acc.txt</button>
+      <button id="btnAdd">Thêm acc</button>
+      <button id="btnLogin">Đăng nhập tất cả</button>
+    </div>
+    <input type="file" id="fileInput" accept=".txt,.csv" class="hide">
+    <div class="muted" style="margin-top:8px">Hỗ trợ user|pass, user:pass, user tab pass, user pass.</div>
+  </div>
+  <div class="card">
+    <h2>Danh sách acc <span id="accCount" class="muted"></span></h2>
+    <div class="list" id="accList"></div>
+  </div>
+</section>
+
+<!-- TAB CHAN -->
+<section id="t-chan" class="hide">
+  <div class="card">
+    <h2>2 · Kênh chat (channelId = roomRoomChatId)</h2>
+    <input type="text" id="channel" placeholder="Nhập channelId...">
+    <div class="row">
+      <button class="ghost" id="btnFind">Tìm kênh từ sự kiện</button>
+      <button class="ghost" id="btnScan">Dò kênh thế giới</button>
+      <button id="btnProbe">Đọc thử tin</button>
+    </div>
+    <div class="muted" style="margin-top:8px">API chat: <code>chat.gws.garena.vn/public-api</code> · header <code>X-Api-Key</code> lấy từ <code>/api/chat/user</code>.</div>
+    <div class="list" id="roomList"></div>
+  </div>
+  <div class="card">
+    <h2>Tin gần nhất trong kênh</h2>
+    <div class="list" id="msgList"><div class="muted">Chưa đọc.</div></div>
+  </div>
+</section>
+
+<!-- TAB SPAM -->
+<section id="t-spam" class="hide">
+  <div class="card">
+    <h2>3 · Nội dung gửi (mỗi dòng 1 tin, sẽ lặp vòng)</h2>
+    <textarea id="spamText" placeholder="Nội dung tuỳ chỉnh...&#10;Dòng 2..."></textarea>
+    <div class="row">
+      <div><label class="small">Khoảng cách (ms)</label><input type="number" id="interval" value="1500" min="200"></div>
+      <div><label class="small">Số tin (0 = vô hạn)</label><input type="number" id="count" value="0" min="0"></div>
+    </div>
+    <div class="row">
+      <button id="btnStart">Bắt đầu gửi</button>
+      <button class="ghost" id="btnStop">Dừng</button>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="stat">
+      <div><b id="sSent">0</b><span>Đã gửi</span></div>
+      <div><b id="sFail">0</b><span>Lỗi</span></div>
+      <div><b id="sState">Dừng</b><span>Trạng thái</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Log</h2>
+    <div class="log" id="logBox"></div>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = async (url, body) => {
+  const opt = body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {};
+  const r = await fetch(url, opt);
+  return r.json();
+};
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  ['acc','chan','spam'].forEach(k => $('t-'+k).classList.toggle('hide', k !== t.dataset.t));
+});
+
+$('btnFile').onclick = () => $('fileInput').click();
+$('fileInput').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { $('accText').value = rd.result; };
+  rd.readAsText(f);
+};
+$('btnAdd').onclick = async () => {
+  const r = await api('/api/accounts/add', {text: $('accText').value});
+  $('accText').value = '';
+  alert('Đã thêm ' + r.added + ' acc' + (r.started ? ' — đang tự đăng nhập ' + r.started + ' acc' : ''));
+  refresh();
+};
+$('btnLogin').onclick = async () => {
+  const r = await api('/api/accounts/login', {});
+  alert('Bắt đầu đăng nhập ' + r.started + ' acc');
+  refresh();
+};
+$('btnFind').onclick = async () => {
+  $('roomList').innerHTML = '<div class="muted">Đang tìm...</div>';
+  const r = await api('/api/channel/find');
+  if(!r.ok){ $('roomList').innerHTML = '<div class="muted">'+ (r.error||'lỗi') +'</div>'; return; }
+  if(!r.rooms.length){ $('roomList').innerHTML = '<div class="muted">Không thấy phòng chat sự kiện nào.</div>'; return; }
+  $('roomList').innerHTML = r.rooms.map(x =>
+    `<div class="chip" data-c="${x.channel}"><span>${x.name||'Sự kiện'} <span class="muted">#${x.channel}</span></span><span>Chọn</span></div>`).join('');
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { $('channel').value = c.dataset.c; });
+};
+$('btnScan').onclick = async () => {
+  $('roomList').innerHTML = '<div class="muted">Đang dò...</div>';
+  const r = await api('/api/channel/scan', {});
+  if(!r.ok){ $('roomList').innerHTML = '<div class="muted">'+ (r.error||'lỗi') +'</div>'; return; }
+  const ok = (r.result||[]).filter(x => x.ok);
+  if(!ok.length){ $('roomList').innerHTML = '<div class="muted">Không dò được kênh nào.</div>'; return; }
+  $('roomList').innerHTML = ok.map(x =>
+    `<div class="chip" data-c="${x.channel}"><span>#${x.channel} <span class="muted">${x.count||0} tin</span></span><span>Chọn</span></div>`).join('');
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { $('channel').value = c.dataset.c; });
+};
+$('btnProbe').onclick = async () => {
+  const ch = $('channel').value.trim(); if(!ch) return;
+  $('msgList').innerHTML = '<div class="muted">Đang đọc...</div>';
+  const r = await api('/api/channel/probe', {channel: ch});
+  if(!r.ok){ $('msgList').innerHTML = '<div class="muted">'+ (r.error||'lỗi') +'</div>'; return; }
+  if(!r.messages.length){ $('msgList').innerHTML = '<div class="muted">Kênh trống hoặc không đọc được.</div>'; return; }
+  $('msgList').innerHTML = r.messages.map(m =>
+    `<div class="item"><span class="name">${(m.message||'').replace(/</g,'&lt;')}</span></div>`).join('');
+};
+$('btnStart').onclick = async () => {
+  const r = await api('/api/spam/start', {
+    channel: $('channel').value.trim(),
+    texts: $('spamText').value.split('\n').filter(x=>x.trim()),
+    interval_ms: parseInt($('interval').value||'1500',10),
+    count: parseInt($('count').value||'0',10)
+  });
+  if(!r.ok){
+    if(r.msg === 'dang_dang_nhap_se_tu_gui') alert('Acc đang tự đăng nhập, xong sẽ tự bắt đầu gửi.');
+    else alert('Không gửi được: ' + r.msg);
+  }
+  refresh();
+};
+$('btnStop').onclick = async () => { await api('/api/spam/stop', {}); refresh(); };
+
+async function delAcc(id){ await api('/api/accounts/delete', {id}); refresh(); }
+const PILL = {san_sang:['ok','Sẵn sàng'], loi:['err','Lỗi'], dang_dang_nhap:['work','Đang đăng nhập'], cho:['wait','Chờ']};
+async function refresh(){
+  const st = await api('/api/status');
+  $('accCount').textContent = '(' + st.accounts.length + ')';
+  $('accList').innerHTML = st.accounts.map(a => {
+    const [cls, txt] = PILL[a.status] || ['wait', a.status];
+    return `<div class="item"><span class="name">${a.user}</span>
+      <span class="muted">${a.uid?('UID '+a.uid):''}</span>
+      <span class="muted">✓${a.sent} ✗${a.failed}</span>
+      <span class="pill ${cls}">${txt}</span>
+      <span class="muted" style="cursor:pointer" onclick="delAcc('${a.id}')">✕</span></div>` +
+      (a.error ? `<div class="muted" style="margin:-4px 0 4px 12px">${a.error}</div>` : '');
+  }).join('') || '<div class="muted">Chưa có acc.</div>';
+
+  $('sSent').textContent = st.spam.sent;
+  $('sFail').textContent = st.spam.failed;
+  $('sState').textContent = st.spam.running ? 'Đang chạy' : 'Dừng';
+  $('bar').style.width = st.spam.running ? '100%' : '0';
+
+  const box = $('logBox');
+  const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+  box.innerHTML = st.logs.map(l => `<p class="${l.level}">[${l.t}] ${l.msg}</p>`).join('');
+  if(atBottom) box.scrollTop = box.scrollHeight;
+}
+refresh(); setInterval(refresh, 1500);
+</script>
+</body>
+</html>
